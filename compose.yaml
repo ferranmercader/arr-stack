@@ -1,0 +1,215 @@
+name: arr-stack
+
+# Settings shared by every application container: unprivileged user, no Linux
+# capabilities, bounded logs.
+x-app: &app
+  user: "${PUID}:${PGID}"
+  restart: unless-stopped
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging: &logging
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+
+x-healthcheck: &healthcheck
+  interval: 15s
+  timeout: 5s
+  retries: 5
+  start_period: 90s
+
+services:
+  # ── Request and watch ──────────────────────────────────────────────────────
+
+  seerr:
+    <<: *app
+    image: ghcr.io/seerr-team/seerr:v3.5.2
+    environment:
+      TZ: ${TZ}
+    ports:
+      - "${BIND_IP:-0.0.0.0}:${SEERR_PORT:-5055}:5055"
+    volumes:
+      - ${CONFIG_ROOT}/seerr:/app/config
+    healthcheck:
+      <<: *healthcheck
+      test: [CMD, wget, -qO, /dev/null, "http://127.0.0.1:5055/api/v1/status"]
+
+  jellyfin:
+    <<: *app
+    image: ghcr.io/jellyfin/jellyfin:12.4
+    environment:
+      TZ: ${TZ}
+    ports:
+      - "${BIND_IP:-0.0.0.0}:${JELLYFIN_PORT:-8096}:8096"
+    volumes:
+      - ${CONFIG_ROOT}/jellyfin:/config
+      - ${CONFIG_ROOT}/jellyfin-cache:/cache
+      - ${DATA_ROOT}/media:/media:ro
+    healthcheck:
+      <<: *healthcheck
+      test: [CMD, curl, -fsS, "http://127.0.0.1:8096/health"]
+
+  # ── Library managers ───────────────────────────────────────────────────────
+
+  radarr:
+    <<: *app
+    image: ghcr.io/home-operations/radarr:7.1.1.11035
+    environment:
+      TZ: ${TZ}
+      RADARR__AUTH__APIKEY: ${RADARR_API_KEY:?run scripts/setup.sh first}
+      RADARR__AUTH__METHOD: Forms
+      RADARR__AUTH__REQUIRED: Enabled
+    ports:
+      - "${BIND_IP:-0.0.0.0}:${RADARR_PORT:-7878}:7878"
+    volumes:
+      - ${CONFIG_ROOT}/radarr:/config
+      - ${DATA_ROOT}:/data
+    healthcheck:
+      <<: *healthcheck
+      test: [CMD, curl, -fsS, "http://127.0.0.1:7878/ping"]
+
+  sonarr:
+    <<: *app
+    image: ghcr.io/home-operations/sonarr:5.0.0.3190
+    environment:
+      TZ: ${TZ}
+      SONARR__AUTH__APIKEY: ${SONARR_API_KEY:?run scripts/setup.sh first}
+      SONARR__AUTH__METHOD: Forms
+      SONARR__AUTH__REQUIRED: Enabled
+    ports:
+      - "${BIND_IP:-0.0.0.0}:${SONARR_PORT:-8989}:8989"
+    volumes:
+      - ${CONFIG_ROOT}/sonarr:/config
+      - ${DATA_ROOT}:/data
+    healthcheck:
+      <<: *healthcheck
+      test: [CMD, curl, -fsS, "http://127.0.0.1:8989/ping"]
+
+  lidarr:
+    <<: *app
+    image: ghcr.io/home-operations/lidarr:4.0.0.5292
+    environment:
+      TZ: ${TZ}
+      LIDARR__AUTH__APIKEY: ${LIDARR_API_KEY:?run scripts/setup.sh first}
+      LIDARR__AUTH__METHOD: Forms
+      LIDARR__AUTH__REQUIRED: Enabled
+    ports:
+      - "${BIND_IP:-0.0.0.0}:${LIDARR_PORT:-8686}:8686"
+    volumes:
+      - ${CONFIG_ROOT}/lidarr:/config
+      - ${DATA_ROOT}:/data
+    healthcheck:
+      <<: *healthcheck
+      test: [CMD, curl, -fsS, "http://127.0.0.1:8686/ping"]
+
+  # ── Indexers and subtitles ─────────────────────────────────────────────────
+
+  prowlarr:
+    <<: *app
+    image: ghcr.io/home-operations/prowlarr:3.2.1.5871
+    environment:
+      TZ: ${TZ}
+      PROWLARR__AUTH__APIKEY: ${PROWLARR_API_KEY:?run scripts/setup.sh first}
+      PROWLARR__AUTH__METHOD: Forms
+      PROWLARR__AUTH__REQUIRED: Enabled
+    ports:
+      - "${BIND_IP:-0.0.0.0}:${PROWLARR_PORT:-9696}:9696"
+    volumes:
+      - ${CONFIG_ROOT}/prowlarr:/config
+    healthcheck:
+      <<: *healthcheck
+      test: [CMD, curl, -fsS, "http://127.0.0.1:9696/ping"]
+
+  bazarr:
+    <<: *app
+    image: ghcr.io/home-operations/bazarr:1.6.3
+    environment:
+      TZ: ${TZ}
+    ports:
+      - "${BIND_IP:-0.0.0.0}:${BAZARR_PORT:-6767}:6767"
+    volumes:
+      - ${CONFIG_ROOT}/bazarr:/config
+      - ${DATA_ROOT}:/data
+    healthcheck:
+      <<: *healthcheck
+      test: [CMD, curl, -fsS, "http://127.0.0.1:6767/api/system/ping"]
+
+  # ── Downloads, behind the VPN ──────────────────────────────────────────────
+
+  gluetun:
+    image: qmcgaw/gluetun:v3.41.4
+    restart: unless-stopped
+    cap_add: [NET_ADMIN]
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    logging: *logging
+    environment:
+      TZ: ${TZ}
+      VPN_TYPE: wireguard
+      VPN_SERVICE_PROVIDER: ${VPN_SERVICE_PROVIDER}
+      WIREGUARD_PRIVATE_KEY: ${WIREGUARD_PRIVATE_KEY:?set it in .env, see docs/vpn.md}
+      WIREGUARD_ADDRESSES: ${WIREGUARD_ADDRESSES:-}
+      SERVER_COUNTRIES: ${VPN_COUNTRIES:-}
+      VPN_PORT_FORWARDING: ${VPN_PORT_FORWARDING:-off}
+      # Only pick servers that support port forwarding when it is enabled.
+      PORT_FORWARD_ONLY: ${VPN_PORT_FORWARDING:-off}
+      # Hand the forwarded port to qBittorrent every time it changes.
+      VPN_PORT_FORWARDING_UP_COMMAND: >-
+        /bin/sh -c 'wget -O- --retry-connrefused --post-data
+        "json={\"listen_port\":{{PORTS}}}"
+        http://127.0.0.1:8080/api/v2/app/setPreferences 2>&1'
+    ports:
+      # qBittorrent has no network of its own, so its port is published here.
+      - "${BIND_IP:-0.0.0.0}:${QBITTORRENT_PORT:-8080}:8080"
+    volumes:
+      - ${CONFIG_ROOT}/gluetun:/gluetun
+
+  qbittorrent:
+    <<: *app
+    image: ghcr.io/home-operations/qbittorrent:5.3.2
+    # Kill switch: this container's only route to the internet is the tunnel.
+    network_mode: service:gluetun
+    depends_on:
+      gluetun:
+        condition: service_healthy
+        restart: true
+    environment:
+      TZ: ${TZ}
+    volumes:
+      - ${CONFIG_ROOT}/qbittorrent:/config
+      - ${DATA_ROOT}:/data
+    healthcheck:
+      <<: *healthcheck
+      test: [CMD, curl, -fsS, "http://127.0.0.1:8080/api/v2/app/version"]
+
+  # ── Automation: docker compose run --rm stack <configure|verify> ───────────
+
+  stack:
+    <<: *app
+    image: python:3.14.11-alpine
+    profiles: [tools]
+    restart: "no"
+    entrypoint: [python, -B, /scripts/stack.py]
+    command: [configure]
+    depends_on:
+      seerr: { condition: service_healthy }
+      jellyfin: { condition: service_healthy }
+      radarr: { condition: service_healthy }
+      sonarr: { condition: service_healthy }
+      lidarr: { condition: service_healthy }
+      prowlarr: { condition: service_healthy }
+      bazarr: { condition: service_healthy }
+      qbittorrent: { condition: service_healthy }
+    environment:
+      ADMIN_USER: ${ADMIN_USER}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?run scripts/setup.sh first}
+      RADARR_API_KEY: ${RADARR_API_KEY}
+      SONARR_API_KEY: ${SONARR_API_KEY}
+      LIDARR_API_KEY: ${LIDARR_API_KEY}
+      PROWLARR_API_KEY: ${PROWLARR_API_KEY}
+      BAZARR_API_KEY: ${BAZARR_API_KEY:?run scripts/setup.sh first}
+      SUBTITLE_LANGUAGES: ${SUBTITLE_LANGUAGES:-en}
+    volumes:
+      - ./scripts:/scripts:ro
+      - ${DATA_ROOT}:/data

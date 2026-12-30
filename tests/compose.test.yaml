@@ -1,0 +1,13 @@
+# Replaces the VPN with an idle container, so the integration test can run
+# without an account. tests/killswitch.sh covers the real Gluetun image.
+services:
+  gluetun:
+    image: python:3.14.11-alpine
+    entrypoint: [sleep, infinity]
+    init: true
+    cap_add: !reset []
+    devices: !reset []
+    environment: !reset {}
+    healthcheck:
+      test: [CMD, "true"]
+      interval: 2s

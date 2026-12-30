@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint and secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the secret scan covers the whole history
+      - name: Shell scripts
+        run: shellcheck -x -P SCRIPTDIR scripts/*.sh tests/*.sh
+      - name: Python
+        run: |
+          pipx run ruff==0.17.8 check --line-length 100 scripts
+          pipx run ruff==0.17.8 format --check --line-length 100 scripts
+      - name: Secrets
+        run: docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact
+
+  integration:
+    name: Deploy, connect and verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: ./tests/integration.sh
+
+  killswitch:
+    name: VPN kill switch
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: ./tests/killswitch.sh

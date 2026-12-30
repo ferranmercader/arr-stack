@@ -1,0 +1,12 @@
+# Hardware transcoding for Intel and AMD GPUs (VA-API).
+# Enabled through COMPOSE_FILE in .env; scripts/setup.sh does it automatically.
+services:
+  jellyfin:
+    devices:
+      - /dev/dri/renderD128:/dev/dri/renderD128
+    group_add:
+      - "${RENDER_GID:?group that owns /dev/dri/renderD128}"
+
+  stack:
+    environment:
+      HARDWARE_ACCELERATION: vaapi

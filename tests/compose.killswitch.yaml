@@ -1,0 +1,13 @@
+# Points the real Gluetun at an address reserved for documentation (RFC 5737),
+# so the tunnel is configured but can never connect.
+services:
+  gluetun:
+    environment:
+      VPN_SERVICE_PROVIDER: custom
+      VPN_PORT_FORWARDING: "off"
+      PORT_FORWARD_ONLY: "off"
+      SERVER_COUNTRIES: ""
+      WIREGUARD_ADDRESSES: 10.2.0.2/32
+      WIREGUARD_ENDPOINT_IP: 192.0.2.1
+      WIREGUARD_ENDPOINT_PORT: "51820"
+      WIREGUARD_PUBLIC_KEY: ${WIREGUARD_PRIVATE_KEY}
