@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="t d">
   <title id="t">arr-stack architecture</title>
-  <desc id="d">A request goes from Seerr to Radarr, Sonarr or Lidarr, which search through Prowlarr and download with qBittorrent behind a VPN. The file is hardlinked into the media library and played in Jellyfin.</desc>
+  <desc id="d">A request goes from Seerr to Radarr, Sonarr or Lidarr, which search through Prowlarr and download with qBittorrent behind a VPN. The file is hardlinked into the media library, Bazarr adds subtitles to what Radarr and Sonarr manage, and Jellyfin plays it.</desc>
   <style>
     text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #e6edf3; }
     .name { font-size: 18px; font-weight: 600; }
@@ -41,14 +41,16 @@
   <path class="flow green" marker-end="url(#g)" d="M790 562H726"/>
   <path class="flow green" marker-end="url(#g)" d="M520 562H406"/>
   <path class="flow green" marker-end="url(#g)" d="M230 562C130 562 95 500 95 341"/>
-  <path class="flow green" marker-end="url(#g)" d="M400 362C460 362 470 540 514 546"/>
+  <path class="flow green" marker-end="url(#g)" d="M315 276C315 430 400 536 514 542"/>
+  <path class="flow green" marker-end="url(#g)" d="M520 238H406"/>
+  <path class="flow green" d="M520 162C478 162 492 238 450 238"/>
 
   <!-- Applications -->
   <rect class="node" x="40" y="250" width="110" height="84" rx="42"/>
   <text class="name" x="95" y="298" text-anchor="middle">You</text>
 
   <g transform="translate(230 100)"><rect class="node blue" width="170" height="76" rx="10"/><text class="name" x="18" y="33">Seerr</text><text class="role" x="18" y="56">Requests</text></g>
-  <g transform="translate(230 324)"><rect class="node green" width="170" height="76" rx="10"/><text class="name" x="18" y="33">Bazarr</text><text class="role" x="18" y="56">Subtitles</text></g>
+  <g transform="translate(230 200)"><rect class="node green" width="170" height="76" rx="10"/><text class="name" x="18" y="33">Bazarr</text><text class="role" x="18" y="56">Subtitles</text></g>
   <g transform="translate(230 524)"><rect class="node green" width="170" height="76" rx="10"/><text class="name" x="18" y="33">Jellyfin</text><text class="role" x="18" y="56">Streaming</text></g>
 
   <g transform="translate(520 104)"><rect class="node blue" width="170" height="76" rx="10"/><text class="name" x="18" y="33">Radarr</text><text class="role" x="18" y="56">Movies</text></g>

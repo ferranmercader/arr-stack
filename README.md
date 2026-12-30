@@ -78,7 +78,7 @@ Checks
 
 1. Run `make vpn-check` to see that qBittorrent uses a different public IP from yours.
 2. Open Prowlarr and add your indexers. They reach Radarr, Sonarr and Lidarr on their own. *Internet Archive* is a good first one: it needs no account and has plenty of public domain films.
-3. Open Bazarr and add a subtitle provider.
+3. Open Bazarr and add a subtitle provider. After that it works on its own; you only go back to search for a subtitle by hand.
 4. Open Seerr and request something.
 
 The login is `ADMIN_USER` and `ADMIN_PASSWORD` in your `.env`.
@@ -93,7 +93,7 @@ Follow the numbers in the diagram:
 | **2** | Manage | Seerr hands it to Radarr or Sonarr, which know what you have and which quality you want. |
 | **3** | Search | Prowlarr searches all your indexers and returns the results. |
 | **4** | Download | The best match goes to qBittorrent, which only reaches the internet through Gluetun. |
-| **5** | Import | The finished file is renamed and hardlinked into the library. Bazarr adds subtitles. |
+| **5** | Import | The finished file is renamed and hardlinked into the library. Bazarr learns about it from Radarr or Sonarr, and saves the subtitles next to it. |
 | **6** | Watch | Jellyfin detects the new file and streams it to your devices. |
 
 <details>
