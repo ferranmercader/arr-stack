@@ -71,7 +71,7 @@ services:
 
   sonarr:
     <<: *app
-    image: ghcr.io/home-operations/sonarr:5.0.0.3190
+    image: ghcr.io/home-operations/sonarr:5.0.0.3250
     environment:
       TZ: ${TZ}
       SONARR__AUTH__APIKEY: ${SONARR_API_KEY:?run scripts/setup.sh first}
