@@ -12,7 +12,7 @@ already connected to the others and all torrent traffic locked behind a VPN.
 
 [Quick start](#quick-start) · [How it works](#how-it-works) · [Applications](#applications) · [Documentation](#documentation)
 
-<img src="docs/assets/architecture.svg" alt="Architecture: Seerr sends requests to Radarr, Sonarr and Lidarr, which search through Prowlarr and download with qBittorrent behind a VPN. Files are hardlinked into the library and streamed by Jellyfin." width="100%">
+<img src="docs/assets/architecture.svg" alt="Architecture: Seerr sends movie and series requests to Radarr and Sonarr, and music is added directly in Lidarr. They search through Prowlarr and download with qBittorrent behind a VPN. Files are hardlinked into the library and streamed by Jellyfin." width="100%">
 
 </div>
 
@@ -79,7 +79,7 @@ Checks
 1. Run `make vpn-check` to see that qBittorrent uses a different public IP from yours.
 2. Open Prowlarr and add your indexers. They reach Radarr, Sonarr and Lidarr on their own. *Internet Archive* is a good first one: it needs no account and has plenty of public domain films.
 3. Open Bazarr and add a subtitle provider. After that it works on its own; you only go back to search for a subtitle by hand.
-4. Open Seerr and request something.
+4. Open Seerr and request a film or series. For music, open Lidarr and add an artist.
 
 The login is `ADMIN_USER` and `ADMIN_PASSWORD` in your `.env`.
 
@@ -89,7 +89,7 @@ Follow the numbers in the diagram:
 
 | | Step | What happens |
 | :-: | --- | --- |
-| **1** | Request | You pick a film or series in Seerr. For music, you add the artist in Lidarr. |
+| **1** | Request | You pick a film or series in Seerr. Seerr does not handle music, so you add artists directly in Lidarr. |
 | **2** | Manage | Seerr hands it to Radarr or Sonarr, which know what you have and which quality you want. |
 | **3** | Search | Prowlarr searches all your indexers and returns the results. |
 | **4** | Download | The best match goes to qBittorrent, which only reaches the internet through Gluetun. |

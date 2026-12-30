@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="t d">
   <title id="t">arr-stack architecture</title>
-  <desc id="d">A request goes from Seerr to Radarr, Sonarr or Lidarr, which search through Prowlarr and download with qBittorrent behind a VPN. The file is hardlinked into the media library, Bazarr adds subtitles to what Radarr and Sonarr manage, and Jellyfin plays it.</desc>
+  <desc id="d">Movies and series are requested in Seerr, which passes them to Radarr and Sonarr. Music is added directly in Lidarr. All three search through Prowlarr and download with qBittorrent behind a VPN. The file is hardlinked into the media library, Bazarr adds subtitles to what Radarr and Sonarr manage, and Jellyfin plays it.</desc>
   <style>
     text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #e6edf3; }
     .name { font-size: 18px; font-weight: 600; }
@@ -33,6 +33,9 @@
   <!-- Flows -->
   <path class="flow blue" marker-end="url(#b)" d="M95 245 C95 180 130 138 224 138"/>
   <path class="flow blue" marker-end="url(#b)" d="M400 138H494"/>
+  <text class="label" x="450" y="112" text-anchor="middle">Movies, series</text>
+  <path class="flow blue" marker-end="url(#b)" d="M150 300C240 334 330 334 514 334"/>
+  <text class="label" x="215" y="346" text-anchor="middle">Music</text>
   <path class="flow blue" marker-end="url(#b)" d="M710 138H814"/>
   <path class="flow blue" marker-end="url(#b)" d="M990 138H1074"/>
   <path class="flow blue" marker-end="url(#b)" d="M710 293H814"/>
