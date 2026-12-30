@@ -93,7 +93,7 @@ Follow the numbers in the diagram:
 | **2** | Manage | Seerr hands it to Radarr or Sonarr, which know what you have and which quality you want. |
 | **3** | Search | Prowlarr searches all your indexers and returns the results. |
 | **4** | Download | The best match goes to qBittorrent, which only reaches the internet through Gluetun. |
-| **5** | Import | The finished file is renamed and hardlinked into the library. Bazarr learns about it from Radarr or Sonarr, and saves the subtitles next to it. |
+| **5** | Import | The finished file is renamed and hardlinked into the library. Bazarr learns about it from Radarr or Sonarr, finds subtitles online and saves them next to it. |
 | **6** | Watch | Jellyfin detects the new file and streams it to your devices. |
 
 <details>

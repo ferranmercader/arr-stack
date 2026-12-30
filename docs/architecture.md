@@ -32,7 +32,7 @@ qBittorrent uses `network_mode: service:gluetun`: it lives inside Gluetun's netw
 
 **Cost:** other containers reach qBittorrent as `gluetun:8080`, and it has to restart when Gluetun is recreated. Compose takes care of that.
 
-Only qBittorrent uses the VPN. Searches made by Prowlarr and metadata requests leave through your normal connection.
+Only qBittorrent uses the VPN. Searches made by Prowlarr, subtitles found by Bazarr and metadata requests leave through your normal connection.
 
 ## Configuration as code, through the APIs
 
